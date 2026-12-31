@@ -30,8 +30,8 @@ describe('posts schema', () => {
     expect(parsePost('2026-01-15T12:00:00-06:00')).toMatchObject({ author: { username: 'editor', name: 'editor' } });
   });
 
-  it.each(['', 'first/last'])('should reject a username that cannot be a page address: "%s"', username => {
-    expect(() => parsePost('2026-01-15T12:00:00-06:00', username)).toThrow('Expected a username that is not empty and has no');
+  it.each(['', 'first/last', 'auth0|1'])('should reject a username that cannot be a page address: "%s"', username => {
+    expect(() => parsePost('2026-01-15T12:00:00-06:00', username)).toThrow('Expected only letters');
   });
 });
 
@@ -54,7 +54,7 @@ describe('albums schema', () => {
     expect(() => (collections.albums.schema as z.ZodType).parse({
       name: 'Album',
       photos: [{ id, url: 'https://example.com/photo.jpg', datePosted: '2026-01-15T12:00:00-06:00' }],
-    })).toThrow('Expected a photo id of only letters');
+    })).toThrow('Expected only letters');
   });
 
   it('should name a photo without a name by its position in the album', () => {

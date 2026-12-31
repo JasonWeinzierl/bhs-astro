@@ -9,9 +9,12 @@ const instant = z.iso.datetime({
   error: 'Expected a quoted date and time with an offset, such as "2026-01-15T12:00:00-06:00"',
 }).pipe(z.coerce.date());
 
+/** Validate strings that may become URL parts. */
+const addressPart = z.string().regex(/^[\w-]+$/, 'Expected only letters, digits, "_", and "-"');
+
 export type Author = z.infer<typeof authorSchema>;
 const authorSchema = z.strictObject({
-  username: z.string().regex(/^[^/]+$/, 'Expected a username that is not empty and has no "/"'),
+  username: addressPart,
   name: z.string().optional(),
 }).transform(({ username, name }) => ({ username, name: name ?? username }));
 
@@ -33,7 +36,7 @@ const categorySchema = z.strictObject({
 
 export type Photo = z.infer<typeof photoSchema>;
 const photoSchema = z.strictObject({
-  id: z.string().regex(/^[\w-]+$/, 'Expected a photo id of only letters, digits, "_", and "-"'),
+  id: addressPart,
   name: z.string().optional(),
   url: z.url(),
   datePosted: instant,
