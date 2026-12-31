@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import type { Post } from '../src/content.config';
 import { toBlogPostingJsonLd } from '../src/content/json-ld';
 import type { PublishedPost } from '../src/content/published';
 
-const post = (data: Partial<PublishedPost['data']>): PublishedPost => ({
+const post = (data: Partial<Post>): PublishedPost => ({
   id: 'post',
   collection: 'posts',
   data: { title: 'Title', datePublished: new Date('2026-01-15T18:00:00Z'), categories: [], ...data },

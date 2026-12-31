@@ -1,5 +1,6 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it, vi } from 'vitest';
+import type { Leadership, Post } from '../src/content.config';
 import {
   getAlbums,
   getCurrentBanners,
@@ -27,7 +28,7 @@ const now = new Date('2026-06-01T12:00:00Z');
 const justBefore = new Date(now.getTime() - 1);
 const justAfter = new Date(now.getTime() + 1);
 
-const post = (id: string, data: Partial<CollectionEntry<'posts'>['data']>): CollectionEntry<'posts'> => ({
+const post = (id: string, data: Partial<Post>): CollectionEntry<'posts'> => ({
   id,
   collection: 'posts',
   data: { title: 'Title', datePublished: justBefore, categories: [], ...data },
@@ -39,7 +40,7 @@ const banner = (id: string, window: { start: Date; end?: Date }): CollectionEntr
   data: { id, theme: 'Info', ...window },
 });
 
-const leadership = (data: Partial<CollectionEntry<'leadership'>['data']>): CollectionEntry<'leadership'> => ({
+const leadership = (data: Partial<Leadership>): CollectionEntry<'leadership'> => ({
   id: 'leadership',
   collection: 'leadership',
   data: { officers: [], directors: [], ...data },
