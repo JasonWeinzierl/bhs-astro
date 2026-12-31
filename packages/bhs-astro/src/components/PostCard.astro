@@ -1,0 +1,38 @@
+---
+import ChevronIcon from 'bootstrap-icons/icons/chevron-double-right.svg';
+import { toPlainTextPreview } from '../content/preview';
+import type { PublishedPost } from '../content/published';
+import PostByline from './PostByline.astro';
+
+interface Props {
+  post: PublishedPost;
+}
+
+const { post } = Astro.props;
+const href = `/apps/blog/entry/${post.id}`;
+---
+
+<article class="card mb-5 bg-base-100">
+  <div class="card-body">
+    <h2>
+      <a class="link link-primary link-hover" {href}>{post.data.title}</a>
+    </h2>
+    <p class="text-sm"><PostByline {post} /></p>
+  </div>
+  <hr>
+  <div class="card-body">
+    <p class="wrap-anywhere">{toPlainTextPreview(post)}</p>
+    <p>
+      <a class="btn btn-secondary" {href}>
+        Read Full Post
+        <ChevronIcon width="1em" height="1em" aria-hidden="true" />
+      </a>
+    </p>
+  </div>
+  <hr>
+  <div class="card-body">
+    <div class="card-actions">
+      {post.categories.map(({ data }) => <span>{data.name}</span>)}
+    </div>
+  </div>
+</article>

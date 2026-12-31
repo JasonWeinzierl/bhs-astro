@@ -1,0 +1,18 @@
+---
+import type { PublishedPost } from '../content/published';
+import LocalDate from './LocalDate.astro';
+
+interface Props {
+  post: PublishedPost;
+}
+
+const { author, datePublished } = Astro.props.post.data;
+---
+
+Posted{' '}
+{author && (
+  <Fragment>
+    by <a class="link link-primary" href={`/apps/profile/${encodeURIComponent(author.username)}`}>{author.name}</a>{' '}
+  </Fragment>
+)}
+on <LocalDate instant={datePublished} />

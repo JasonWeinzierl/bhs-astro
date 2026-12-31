@@ -8,10 +8,10 @@ vi.mock('astro:content', () => ({
 }));
 
 describe('posts schema', () => {
-  const parsePost = (datePublished: unknown) => (collections.posts.schema as z.ZodType).parse({
+  const parsePost = (datePublished: unknown, username = 'editor') => (collections.posts.schema as z.ZodType).parse({
     title: 'Title',
     datePublished,
-    author: { username: 'editor' },
+    author: { username },
     categories: [],
   });
 
@@ -24,6 +24,14 @@ describe('posts schema', () => {
     '2026-01-15T12:00:00',
   ])('should reject a date whose offset is unknown: %o', date => {
     expect(() => parsePost(date)).toThrow('Expected a quoted date and time with an offset');
+  });
+
+  it('should name an author without a name by username', () => {
+    expect(parsePost('2026-01-15T12:00:00-06:00')).toMatchObject({ author: { username: 'editor', name: 'editor' } });
+  });
+
+  it.each(['', 'first/last'])('should reject a username that cannot be a page address: "%s"', username => {
+    expect(() => parsePost('2026-01-15T12:00:00-06:00', username)).toThrow('Expected a username that is not empty and has no');
   });
 });
 

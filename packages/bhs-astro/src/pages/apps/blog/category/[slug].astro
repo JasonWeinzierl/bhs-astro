@@ -1,0 +1,25 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import PostCard from '../../../../components/PostCard.astro';
+import { getPublishedCategories } from '../../../../content/published';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const categories = await getPublishedCategories();
+  return categories.map(category => ({ params: { slug: category.slug }, props: { category } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { category } = Astro.props;
+---
+
+<BaseLayout title={category.name}>
+  <div class="card mb-5 bg-base-100">
+    <div class="card-body">
+      <h1>{category.name}</h1>
+    </div>
+  </div>
+
+  {category.posts.map(post => <PostCard {post} />)}
+</BaseLayout>

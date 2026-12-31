@@ -1,0 +1,21 @@
+---
+interface Props {
+  instant: Date;
+}
+
+const { instant } = Astro.props;
+const utcDate = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', dateStyle: 'long' }).format(instant);
+---
+
+<time datetime={instant.toISOString()} data-local>{utcDate}</time>
+
+<script>
+  const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' });
+  const dateTimeFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'long' });
+
+  for (const element of document.querySelectorAll<HTMLTimeElement>('time[data-local]')) {
+    const instant = new Date(element.dateTime);
+    element.textContent = dateFormat.format(instant);
+    element.title = dateTimeFormat.format(instant);
+  }
+</script>

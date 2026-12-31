@@ -1,0 +1,27 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import PostCard from '../../../components/PostCard.astro';
+import { getPublishedAuthors } from '../../../content/published';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const authors = await getPublishedAuthors();
+  return authors.map(author => ({ params: { username: author.username }, props: { author } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { author } = Astro.props;
+---
+
+<BaseLayout title={author.name}>
+  <div class="card mb-5 bg-base-100">
+    <div class="card-body">
+      <h1>{author.name}</h1>
+      <p>Username: <code>{author.username}</code></p>
+      <h2>Blog posts by this user</h2>
+    </div>
+  </div>
+
+  {author.posts.map(post => <PostCard {post} />)}
+</BaseLayout>

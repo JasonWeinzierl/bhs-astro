@@ -10,9 +10,9 @@ const instant = z.iso.datetime({
 }).pipe(z.coerce.date());
 
 const author = z.strictObject({
-  username: z.string(),
+  username: z.string().regex(/^[^/]+$/, 'Expected a username that is not empty and has no "/"'),
   name: z.string().optional(),
-});
+}).transform(({ username, name }) => ({ username, name: name ?? username }));
 
 export const collections = {
   posts: defineCollection({

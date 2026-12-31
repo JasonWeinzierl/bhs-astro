@@ -1,0 +1,27 @@
+---
+import type { PublishedCategory } from '../content/published';
+
+interface Props {
+  categories: PublishedCategory[];
+}
+
+const { categories } = Astro.props;
+---
+
+<div class="card bg-base-100">
+  <div class="card-body">
+    <h2>Categories</h2>
+  </div>
+  {categories.map(({ slug, name, posts }) => (
+    <Fragment>
+      <hr class="text-neutral">
+      <a
+        href={`/apps/blog/category/${slug}`}
+        class="btn flex items-center justify-between rounded-none btn-ghost btn-secondary last:rounded-b"
+      >
+        {name}
+        <span class="badge rounded-sm badge-primary">{posts.length}</span>
+      </a>
+    </Fragment>
+  ))}
+</div>

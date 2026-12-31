@@ -1,0 +1,54 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import PostByline from '../../../../components/PostByline.astro';
+import { toBlogPostingJsonLd } from '../../../../content/json-ld';
+import { getPublishedPosts } from '../../../../content/published';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const posts = await getPublishedPosts();
+  return posts.map(post => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={post.data.title}>
+  <article class="card bg-base-100">
+    <div class="card-body">
+      <h1>{post.data.title}</h1>
+      <p class="text-base-content/70"><PostByline {post} /></p>
+    </div>
+    <hr>
+    <div class="card-body">
+      <div class="prose max-w-none wrap-break-word prose-figure:block max-md:prose-table:block max-md:prose-table:overflow-x-auto">
+        <Content />
+      </div>
+    </div>
+    {post.album && (
+      <Fragment>
+        <hr>
+        <div class="card-body">
+          <p>
+            <span class="text-base-content/70">This post contains photos:</span>{' '}
+            <a class="link link-primary" href={`/apps/photos/album/${post.album.id}`}>{post.album.data.name}</a>
+          </p>
+        </div>
+      </Fragment>
+    )}
+    <hr>
+    <div class="card-body">
+      <p>
+        Categories:{' '}
+        {post.categories.map(({ id, data }) => (
+          <a class="btn me-2 btn-outline btn-secondary btn-sm" href={`/apps/blog/category/${id}`}>{data.name}</a>
+        ))}
+      </p>
+    </div>
+  </article>
+  <script is:inline type="application/ld+json" set:html={toBlogPostingJsonLd(post)} />
+</BaseLayout>

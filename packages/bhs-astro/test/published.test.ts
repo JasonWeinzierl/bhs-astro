@@ -1,6 +1,13 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it, vi } from 'vitest';
-import { getCurrentBanners, getCurrentDirectors, getCurrentOfficers, getPublishedPosts } from '../src/content/published';
+import {
+  getCurrentBanners,
+  getCurrentDirectors,
+  getCurrentOfficers,
+  getPublishedAuthors,
+  getPublishedCategories,
+  getPublishedPosts,
+} from '../src/content/published';
 
 type Entry = { id: string; collection: string; data: unknown };
 
@@ -22,7 +29,7 @@ const justAfter = new Date(now.getTime() + 1);
 const post = (id: string, data: Partial<CollectionEntry<'posts'>['data']>): CollectionEntry<'posts'> => ({
   id,
   collection: 'posts',
-  data: { title: 'Title', datePublished: justBefore, author: { username: 'editor' }, categories: [], ...data },
+  data: { title: 'Title', datePublished: justBefore, categories: [], ...data },
 });
 
 const banner = (id: string, window: { start: Date; end?: Date }): CollectionEntry<'banners'> => ({
@@ -60,16 +67,27 @@ describe('getPublishedPosts', () => {
       post('future', { datePublished: justAfter }),
     ];
 
-    expect(ids(await getPublishedPosts(now))).toEqual(['past', 'this-instant']);
+    expect(ids(await getPublishedPosts(now))).toEqual(['this-instant', 'past']);
   });
 
-  it('should publish a post whose category and album exist', async () => {
-    content = [category, album, post('linked', {
-      categories: [{ collection: 'categories', id: 'newsletters' }],
+  it('should order posts from newest to oldest', async () => {
+    content = [
+      post('middle', { datePublished: new Date('2025-01-01T00:00:00Z') }),
+      post('newest', { datePublished: new Date('2026-01-01T00:00:00Z') }),
+      post('oldest', { datePublished: new Date('2024-01-01T00:00:00Z') }),
+    ];
+
+    expect(ids(await getPublishedPosts(now))).toEqual(['newest', 'middle', 'oldest']);
+  });
+
+  it('should publish a post with its categories and album', async () => {
+    const stories = { ...category, id: 'stories' };
+    content = [category, stories, album, post('linked', {
+      categories: [{ collection: 'categories', id: 'newsletters' }, { collection: 'categories', id: 'stories' }],
       album: { collection: 'albums', id: 'museum' },
     })];
 
-    expect(ids(await getPublishedPosts(now))).toEqual(['linked']);
+    expect(await getPublishedPosts(now)).toMatchObject([{ id: 'linked', categories: [category, stories], album }]);
   });
 
   it('should error when an unpublished post links to a missing category', async () => {
@@ -88,6 +106,66 @@ describe('getPublishedPosts', () => {
     })];
 
     await expect(getPublishedPosts(now)).rejects.toThrow('Post "future" links to "missing", which does not exist in albums.');
+  });
+});
+
+describe('getPublishedCategories', () => {
+  const inNewsletters = { categories: [{ collection: 'categories' as const, id: 'newsletters' }] };
+
+  it('should group published posts by category', async () => {
+    content = [
+      category,
+      post('older', { ...inNewsletters, datePublished: new Date('2025-01-01T00:00:00Z') }),
+      post('newer', inNewsletters),
+      post('future', { ...inNewsletters, datePublished: justAfter }),
+      post('uncategorized', {}),
+    ];
+
+    const categories = await getPublishedCategories(now);
+
+    expect(categories).toMatchObject([{ slug: 'newsletters', name: 'Newsletters' }]);
+    expect(categories.map(({ posts }) => ids(posts))).toEqual([['newer', 'older']]);
+  });
+
+  it('should order categories by name', async () => {
+    const aardvark: CollectionEntry<'categories'> = {
+      id: 'zeta',
+      collection: 'categories',
+      data: { slug: 'zeta', name: 'Aardvark' },
+    };
+    content = [category, aardvark, post('linked', {
+      categories: [{ collection: 'categories', id: 'newsletters' }, { collection: 'categories', id: 'zeta' }],
+    })];
+
+    expect(names(await getPublishedCategories(now))).toEqual(['Aardvark', 'Newsletters']);
+  });
+
+  it('should omit a category without published posts', async () => {
+    content = [category, post('future', { ...inNewsletters, datePublished: justAfter })];
+
+    expect(await getPublishedCategories(now)).toEqual([]);
+  });
+});
+
+describe('getPublishedAuthors', () => {
+  it('should group published posts by username under the name on the newest', async () => {
+    content = [
+      post('older', { author: { username: 'editor', name: 'Old Name' }, datePublished: new Date('2025-01-01T00:00:00Z') }),
+      post('other', { author: { username: 'other', name: 'Other' }, datePublished: new Date('2024-01-01T00:00:00Z') }),
+      post('newer', { author: { username: 'editor', name: 'New Name' } }),
+      post('future', { author: { username: 'editor', name: 'Future Name' }, datePublished: justAfter }),
+    ];
+
+    const authors = await getPublishedAuthors(now);
+
+    expect(authors).toMatchObject([{ username: 'editor', name: 'New Name' }, { username: 'other', name: 'Other' }]);
+    expect(authors.map(({ posts }) => ids(posts))).toEqual([['newer', 'older'], ['other']]);
+  });
+
+  it('should omit posts without an author', async () => {
+    content = [post('anonymous', {})];
+
+    expect(await getPublishedAuthors(now)).toEqual([]);
   });
 });
 

@@ -1,9 +1,36 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 
+export type PublishedPost = Awaited<ReturnType<typeof getPublishedPosts>>[number];
+export type PublishedCategory = Awaited<ReturnType<typeof getPublishedCategories>>[number];
+
 export async function getPublishedPosts(now = new Date()) {
   const posts = await getCollection('posts');
-  await Promise.all(posts.map(assertLinksExist));
-  return posts.filter(({ data }) => data.datePublished <= now);
+  const linkedPosts = await Promise.all(posts.map(resolveLinks));
+  return linkedPosts
+    .filter(({ data }) => data.datePublished <= now)
+    .toSorted((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime());
+}
+
+export async function getPublishedCategories(now = new Date()) {
+  const posts = await getPublishedPosts(now);
+  const categories = await getCollection('categories');
+  return categories
+    .map(({ id, data }) => ({
+      slug: id,
+      name: data.name,
+      posts: posts.filter(post => post.categories.some(category => category.id === id)),
+    }))
+    .filter(category => category.posts.length > 0)
+    .toSorted((a, b) => a.name.localeCompare(b.name));
+}
+
+export async function getPublishedAuthors(now = new Date()) {
+  const posts = await getPublishedPosts(now);
+  const postsByUsername = Map.groupBy(posts, ({ data }) => data.author?.username);
+  return [...postsByUsername.values()].flatMap(authorPosts => {
+    const latestAuthor = authorPosts[0]?.data.author;
+    return latestAuthor ? [{ ...latestAuthor, posts: authorPosts }] : [];
+  });
 }
 
 export async function getCurrentBanners(now = new Date()) {
@@ -29,11 +56,18 @@ export async function getCurrentOfficers(now = new Date()) {
   });
 }
 
-async function assertLinksExist({ id, data }: CollectionEntry<'posts'>) {
-  const links = data.album ? [...data.categories, data.album] : data.categories;
-  for (const link of links) {
-    if (!await getEntry(link)) {
-      throw new Error(`Post "${id}" links to "${link.id}", which does not exist in ${link.collection}.`);
+async function resolveLinks(post: CollectionEntry<'posts'>) {
+  const resolve = async <C extends 'albums' | 'categories'>(link: { collection: C; id: string }) => {
+    const entry = await getEntry(link);
+    if (!entry) {
+      throw new Error(`Post "${post.id}" links to "${link.id}", which does not exist in ${link.collection}.`);
     }
-  }
+    return entry;
+  };
+
+  return {
+    ...post,
+    categories: await Promise.all(post.data.categories.map(resolve)),
+    album: post.data.album && await resolve(post.data.album),
+  };
 }
