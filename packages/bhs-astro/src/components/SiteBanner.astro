@@ -1,0 +1,37 @@
+---
+import InfoIcon from 'bootstrap-icons/icons/info-circle.svg';
+import CloseIcon from 'bootstrap-icons/icons/x-lg.svg';
+import type { BannerTheme } from '../content.config';
+
+interface Props {
+  theme: BannerTheme;
+  lead: string | undefined;
+  body: string | undefined;
+}
+
+const { theme, lead, body } = Astro.props;
+
+const themeClasses: Record<BannerTheme, string> = {
+  None: '',
+  Primary: 'alert-info',
+  Secondary: '',
+  Success: 'alert-success',
+  Danger: 'alert-error',
+  Warning: 'alert-warning',
+  Info: 'alert-info',
+};
+---
+
+<div class:list={['alert alert-soft text-base-content', themeClasses[theme]]} data-banner>
+  <InfoIcon width="1em" height="1em" aria-hidden="true" />
+  <div class="wrap-anywhere whitespace-pre-line">{lead && <strong>{lead}</strong>} {body}</div>
+  <button type="button" class="-my-2 cursor-pointer p-2 noscript:hidden" aria-label="Close announcement" data-close-banner>
+    <CloseIcon width="1em" height="1em" aria-hidden="true" />
+  </button>
+</div>
+
+<script>
+  for (const button of document.querySelectorAll('[data-close-banner]')) {
+    button.addEventListener('click', () => button.closest('[data-banner]')?.remove());
+  }
+</script>

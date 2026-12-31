@@ -68,3 +68,20 @@ describe('albums schema', () => {
     expect(album).toMatchObject({ photos: [{ name: 'Photo 1 of 2' }, { name: 'City Hall' }] });
   });
 });
+
+describe('banners schema', () => {
+  const parseBanner = (text: { lead?: string; body?: string }) => (collections.banners.schema as z.ZodType).parse({
+    id: 'banner',
+    theme: 'Info',
+    start: '2026-01-15T12:00:00-06:00',
+    ...text,
+  });
+
+  it.each([{ lead: 'Closed' }, { body: 'Closed' }, { lead: '', body: 'Closed' }])('should accept a banner with text: %o', text => {
+    expect(parseBanner(text)).toMatchObject(text);
+  });
+
+  it.each([{}, { lead: '', body: '' }])('should reject a banner without text: %o', text => {
+    expect(() => parseBanner(text)).toThrow('Expected a banner with a lead, a body, or both');
+  });
+});

@@ -3,6 +3,7 @@ import ListIcon from 'bootstrap-icons/icons/list.svg';
 import { SITE_TITLE } from '../consts';
 import NavLink from './NavLink.astro';
 import NavMenu from './NavMenu.astro';
+import SiteBanners from './SiteBanners.astro';
 ---
 
 <header class="mb-5">
@@ -12,6 +13,8 @@ import NavMenu from './NavMenu.astro';
   <address class="mb-5 hidden text-center text-xl text-neutral-content not-italic text-shadow-md/30 md:block">
     P.O Box 1144 | Belton, MO 64012 | <a href="tel:+18163223977" class="link">816-322-3977</a>
   </address>
+
+  <SiteBanners />
 
   <nav class="flex flex-wrap items-center justify-between bg-base-100 py-2 shadow-md md:py-0">
     <a href="/" title="Home" class="ml-4 flex-1 font-serif text-xl font-bold tracking-widest md:hidden">

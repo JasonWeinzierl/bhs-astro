@@ -215,7 +215,19 @@ describe('getCurrentBanners', () => {
       banner('no-end', { start }),
     ];
 
-    expect(ids(await getCurrentBanners(now))).toEqual(['not-ended', 'no-end']);
+    expect(ids(await getCurrentBanners(now))).toEqual(['no-end', 'not-ended']);
+  });
+
+  it('should order banners from the oldest start, then by id', async () => {
+    const older = new Date('2026-01-01T00:00:00Z');
+    const newer = new Date('2026-02-01T00:00:00Z');
+    content = [
+      banner('a-newer', { start: newer }),
+      banner('c-older', { start: older }),
+      banner('b-older', { start: older }),
+    ];
+
+    expect(ids(await getCurrentBanners(now))).toEqual(['b-older', 'c-older', 'a-newer']);
   });
 });
 

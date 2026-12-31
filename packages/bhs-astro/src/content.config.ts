@@ -67,7 +67,7 @@ const bannerSchema = z.strictObject({
   body: z.string().optional(),
   start: instant,
   end: instant.optional(),
-});
+}).refine(({ lead, body }) => lead || body, 'Expected a banner with a lead, a body, or both');
 
 export type Officer = z.infer<typeof officerSchema>;
 const officerSchema = z.strictObject({

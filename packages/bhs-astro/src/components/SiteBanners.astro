@@ -1,0 +1,10 @@
+---
+import { getCurrentBanners } from '../content/published';
+import SiteBanner from './SiteBanner.astro';
+
+const banners = await getCurrentBanners();
+---
+
+<section aria-label="Announcements" class="container mx-auto mb-5 not-has-data-banner:hidden sm:px-20">
+  {banners.map(({ data: { theme, lead, body } }) => <SiteBanner {theme} {lead} {body} />)}
+</section>

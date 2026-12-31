@@ -42,7 +42,8 @@ export async function getAlbums(now = new Date()) {
 }
 
 export async function getCurrentBanners(now = new Date()) {
-  return getCollection('banners', ({ data }) => data.start <= now && (!data.end || now < data.end));
+  const banners = await getCollection('banners', ({ data }) => data.start <= now && (!data.end || now < data.end));
+  return banners.toSorted((a, b) => a.data.start.getTime() - b.data.start.getTime() || a.id.localeCompare(b.id));
 }
 
 export async function getCurrentDirectors(now = new Date()) {
