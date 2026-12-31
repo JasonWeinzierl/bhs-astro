@@ -21,7 +21,7 @@ export const collections = {
       title: z.string(),
       datePublished: instant,
       dateModified: instant.optional(),
-      author,
+      author: author.optional(),
       categories: z.array(reference('categories')),
       album: reference('albums').optional(),
     }),
