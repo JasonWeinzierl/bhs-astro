@@ -18,6 +18,7 @@ export default defineConfig({
   env: {
     schema: {
       APPLICATIONINSIGHTS_CONNECTION_STRING: envField.string({ context: 'client', access: 'public', optional: true }),
+      APPLICATIONINSIGHTS_PROXY_URL: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   image: {
