@@ -1,0 +1,178 @@
+import type { CollectionEntry } from 'astro:content';
+import { describe, expect, it, vi } from 'vitest';
+import { getCurrentBanners, getCurrentDirectors, getCurrentOfficers, getPublishedPosts } from '../src/content/published';
+
+type Entry = { id: string; collection: string; data: unknown };
+
+let content: Entry[] = [];
+
+vi.mock('astro:content', () => ({
+  getCollection: async (collection: string, filter: (entry: Entry) => boolean = () => true) =>
+    content.filter(entry => entry.collection === collection && filter(entry)),
+  getEntry: async (key: string | { collection: string; id: string }, id?: string) => {
+    const link = typeof key === 'string' ? { collection: key, id } : key;
+    return content.find(entry => entry.collection === link.collection && entry.id === link.id);
+  },
+}));
+
+const now = new Date('2026-06-01T12:00:00Z');
+const justBefore = new Date(now.getTime() - 1);
+const justAfter = new Date(now.getTime() + 1);
+
+const post = (id: string, data: Partial<CollectionEntry<'posts'>['data']>): CollectionEntry<'posts'> => ({
+  id,
+  collection: 'posts',
+  data: { title: 'Title', datePublished: justBefore, author: { username: 'editor' }, categories: [], ...data },
+});
+
+const banner = (id: string, window: { start: Date; end?: Date }): CollectionEntry<'banners'> => ({
+  id,
+  collection: 'banners',
+  data: { id, theme: 'Info', ...window },
+});
+
+const leadership = (data: Partial<CollectionEntry<'leadership'>['data']>): CollectionEntry<'leadership'> => ({
+  id: 'leadership',
+  collection: 'leadership',
+  data: { officers: [], directors: [], ...data },
+});
+
+const category: CollectionEntry<'categories'> = {
+  id: 'newsletters',
+  collection: 'categories',
+  data: { slug: 'newsletters', name: 'Newsletters' },
+};
+
+const album: CollectionEntry<'albums'> = {
+  id: 'museum',
+  collection: 'albums',
+  data: { name: 'Museum', photos: [] },
+};
+
+const ids = (entries: { id: string }[]) => entries.map(({ id }) => id);
+const names = (people: { name: string }[]) => people.map(({ name }) => name);
+
+describe('getPublishedPosts', () => {
+  it('should publish posts from the instant of their date', async () => {
+    content = [
+      post('past', { datePublished: justBefore }),
+      post('this-instant', { datePublished: now }),
+      post('future', { datePublished: justAfter }),
+    ];
+
+    expect(ids(await getPublishedPosts(now))).toEqual(['past', 'this-instant']);
+  });
+
+  it('should publish a post whose category and album exist', async () => {
+    content = [category, album, post('linked', {
+      categories: [{ collection: 'categories', id: 'newsletters' }],
+      album: { collection: 'albums', id: 'museum' },
+    })];
+
+    expect(ids(await getPublishedPosts(now))).toEqual(['linked']);
+  });
+
+  it('should error when an unpublished post links to a missing category', async () => {
+    content = [category, post('future', {
+      datePublished: justAfter,
+      categories: [{ collection: 'categories', id: 'newsletters' }, { collection: 'categories', id: 'missing' }],
+    })];
+
+    await expect(getPublishedPosts(now)).rejects.toThrow('Post "future" links to "missing", which does not exist in categories.');
+  });
+
+  it('should error when an unpublished post links to a missing album', async () => {
+    content = [album, post('future', {
+      datePublished: justAfter,
+      album: { collection: 'albums', id: 'missing' },
+    })];
+
+    await expect(getPublishedPosts(now)).rejects.toThrow('Post "future" links to "missing", which does not exist in albums.');
+  });
+});
+
+describe('getCurrentBanners', () => {
+  it('should show banners from the instant they start', async () => {
+    content = [
+      banner('started', { start: justBefore }),
+      banner('starting', { start: now }),
+      banner('not-started', { start: justAfter }),
+    ];
+
+    expect(ids(await getCurrentBanners(now))).toEqual(['started', 'starting']);
+  });
+
+  it('should hide banners from the instant they end', async () => {
+    const start = new Date('2026-01-01T00:00:00Z');
+    content = [
+      banner('ended', { start, end: justBefore }),
+      banner('ending', { start, end: now }),
+      banner('not-ended', { start, end: justAfter }),
+      banner('no-end', { start }),
+    ];
+
+    expect(ids(await getCurrentBanners(now))).toEqual(['not-ended', 'no-end']);
+  });
+});
+
+describe('getCurrentDirectors', () => {
+  it('should show directors whose year has not passed, in order of year', async () => {
+    content = [leadership({
+      directors: [{ name: 'Next', year: 2027 }, { name: 'Past', year: 2025 }, { name: 'Current', year: 2026 }],
+    })];
+
+    expect(names(await getCurrentDirectors(now))).toEqual(['Current', 'Next']);
+  });
+
+  it('should hide directors when the next year starts in UTC', async () => {
+    content = [leadership({ directors: [{ name: 'Director', year: 2026 }] })];
+
+    expect(names(await getCurrentDirectors(new Date('2026-12-31T23:59:59Z')))).toEqual(['Director']);
+    expect(names(await getCurrentDirectors(new Date('2027-01-01T00:00:00Z')))).toEqual([]);
+  });
+});
+
+describe('getCurrentOfficers', () => {
+  const longAgo = new Date('2024-01-01T00:00:00Z');
+
+  it('should show the latest holder of a title to have started', async () => {
+    content = [leadership({
+      officers: [
+        { title: 'President', name: 'Current', dateStarted: justBefore },
+        { title: 'President', name: 'Next', dateStarted: justAfter },
+        { title: 'President', name: 'Past', dateStarted: longAgo },
+      ],
+    })];
+
+    expect(names(await getCurrentOfficers(now))).toEqual(['Current']);
+  });
+
+  it('should show an officer from the instant they start', async () => {
+    content = [leadership({ officers: [{ title: 'President', name: 'Starting', dateStarted: now }] })];
+
+    expect(names(await getCurrentOfficers(now))).toEqual(['Starting']);
+  });
+
+  it('should order titles by their first appearance in the file', async () => {
+    content = [leadership({
+      officers: [
+        { title: 'President', name: 'Past President', dateStarted: longAgo },
+        { title: 'Treasurer', name: 'Treasurer', dateStarted: longAgo },
+        { title: 'President', name: 'President', dateStarted: justBefore },
+      ],
+    })];
+
+    expect(names(await getCurrentOfficers(now))).toEqual(['President', 'Treasurer']);
+  });
+
+  it('should omit a title whose latest holder has a null name', async () => {
+    content = [leadership({
+      officers: [
+        { title: 'President', name: 'Past', dateStarted: longAgo },
+        { title: 'President', name: null, dateStarted: justBefore },
+      ],
+    })];
+
+    expect(await getCurrentOfficers(now)).toEqual([]);
+  });
+});

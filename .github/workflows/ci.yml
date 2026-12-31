@@ -26,3 +26,4 @@ jobs:
 
       - run: yarn workspaces focus @bhs/astro-app
       - run: yarn workspace @bhs/astro-app check
+      - run: yarn workspace @bhs/astro-app test

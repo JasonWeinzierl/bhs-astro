@@ -6,6 +6,7 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://beltonhistoricalsociety.org',
   output: 'static',
+  prerenderConflictBehavior: 'error',
   integrations: [
     sitemap(),
   ],
