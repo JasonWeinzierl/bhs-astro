@@ -18,6 +18,10 @@ permissions:
 
 jobs:
   build-frontend:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'workflow_run')
     runs-on: ubuntu-latest
     environment:
       name: production
@@ -46,6 +50,10 @@ jobs:
           retention-days: 5
 
   build-api:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'workflow_run')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
