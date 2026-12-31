@@ -5,13 +5,14 @@ on:
     branches:
       - main
     paths:
+      - packages/bhs-api/**
       - packages/bhs-astro/**
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  frontend:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,3 +28,24 @@ jobs:
       - run: yarn workspaces focus @bhs/astro-app
       - run: yarn workspace @bhs/astro-app check
       - run: yarn workspace @bhs/astro-app test
+
+  api:
+    runs-on: ubuntu-latest
+    env:
+      PLUGIN_YARN_ENGINES_DISABLE: 1 # .node-version is newer than Static Web Apps runs.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: corepack enable
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22 # The newest version Static Web Apps managed functions run.
+          package-manager-cache: false
+
+      - run: yarn workspaces focus @bhs/api
+      - run: yarn workspace @bhs/api check
+      - run: yarn workspace @bhs/api test
+      - run: yarn workspace @bhs/api build
+      - run: node packages/bhs-api/dist/contact-us.js
