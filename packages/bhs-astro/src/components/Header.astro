@@ -1,9 +1,48 @@
 ---
+import ListIcon from 'bootstrap-icons/icons/list.svg';
 import { SITE_TITLE } from '../consts';
+import NavLink from './NavLink.astro';
+import NavMenu from './NavMenu.astro';
 ---
 
-<header>
-  <nav>
-    <h2><a href="/">{SITE_TITLE}</a></h2>
+<header class="mb-5">
+  <div class="hidden pt-12 pb-4 text-center font-serif text-7xl text-neutral-content text-shadow-lg/30 md:block">
+    The {SITE_TITLE}
+  </div>
+  <address class="mb-5 hidden text-center text-xl text-neutral-content not-italic text-shadow-md/30 md:block">
+    P.O Box 1144 | Belton, MO 64012 | <a href="tel:+18163223977" class="link">816-322-3977</a>
+  </address>
+
+  <nav class="flex flex-wrap items-center justify-between bg-base-100 py-2 shadow-md md:py-0">
+    <a href="/" title="Home" class="ml-4 flex-1 font-serif text-xl font-bold tracking-widest md:hidden">
+      The {SITE_TITLE}
+    </a>
+    <details class="peer mr-4 md:hidden">
+      <summary class="btn btn-square btn-ghost text-3xl" aria-label="Toggle navigation">
+        <ListIcon width="1em" height="1em" aria-hidden="true" />
+      </summary>
+    </details>
+    <ul class="hidden basis-full flex-col tracking-widest peer-open:flex md:mx-auto md:flex md:basis-auto md:flex-row">
+      <li><NavLink href="/">Home</NavLink></li>
+      <li><NavLink href="/apps/blog">News</NavLink></li>
+      <li>
+        <NavMenu label="Content">
+          <li><NavLink href="/apps/photos">Photos</NavLink></li>
+          <li><NavLink href="/apps/location">The Museum</NavLink></li>
+        </NavMenu>
+      </li>
+      <li><NavLink href="/contact">Contact Us</NavLink></li>
+      <li>
+        <NavMenu label="About">
+          <li><NavLink href="/about/who-we-are">Who We Are</NavLink></li>
+          <li><NavLink href="/about/by-laws-and-leadership">By-laws and Leadership</NavLink></li>
+          <li><NavLink href="/about/donate">Donate</NavLink></li>
+          <li><hr class="my-2 text-neutral" /></li>
+          <li><NavLink href="/about/this-site">About this Site</NavLink></li>
+          <li><NavLink href="/about/terms-of-service">Terms of Service</NavLink></li>
+          <li><NavLink href="/about/privacy-policy">Privacy Policy</NavLink></li>
+        </NavMenu>
+      </li>
+    </ul>
   </nav>
 </header>

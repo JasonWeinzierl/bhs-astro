@@ -1,0 +1,59 @@
+@import url('https://fonts.googleapis.com/css2?family=Josefin+Slab:wght@600&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  --font-serif: 'Josefin Slab', serif;
+}
+
+@plugin 'daisyui' {
+  themes: false;
+  logs: false;
+}
+@plugin 'daisyui/theme' {
+  name: 'corporate';
+  default: true;
+  --color-primary: oklch(48% 0.131 241.966);
+}
+@plugin 'daisyui/theme' {
+  name: 'business';
+  prefersdark: true;
+  --color-primary: oklch(82% 0.08 251.473);
+  --color-primary-content: oklch(15% 0.02 251.473);
+}
+
+@layer base {
+  /* daisyUI paints :root, which stops the body's background from covering the whole canvas. */
+  :root {
+    background: transparent !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-serif);
+    letter-spacing: 0.0625rem;
+  }
+
+  h1 {
+    font-size: var(--text-4xl);
+  }
+  h2 {
+    font-size: var(--text-3xl);
+  }
+  h3 {
+    font-size: var(--text-2xl);
+  }
+  h4 {
+    font-size: var(--text-xl);
+  }
+  h5 {
+    font-size: var(--text-lg);
+  }
+
+  p, dl, ol, ul {
+    font-size: 1.25rem;
+  }
+}

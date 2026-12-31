@@ -1,0 +1,19 @@
+---
+import ChevronIcon from 'bootstrap-icons/icons/chevron-down.svg';
+
+interface Props {
+  label: string;
+}
+
+const { label } = Astro.props;
+---
+
+<details name="nav-menu" class="group">
+  <summary class="cursor-pointer list-none px-4 py-2 [&::-webkit-details-marker]:hidden">
+    {label}
+    <ChevronIcon width="1em" height="1em" class="ml-3 inline group-open:rotate-180" aria-hidden="true" />
+  </summary>
+  <ul class="border-y border-y-neutral bg-base-200 py-2 md:absolute md:z-2 md:rounded-b">
+    <slot />
+  </ul>
+</details>

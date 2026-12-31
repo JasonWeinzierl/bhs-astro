@@ -1,0 +1,17 @@
+---
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+const { pathname } = Astro.url;
+const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
+---
+
+<a
+  {href}
+  aria-current={isCurrent ? 'page' : undefined}
+  class="block px-4 py-2 aria-[current]:bg-primary aria-[current]:text-primary-content"
+>
+  <slot />
+</a>
