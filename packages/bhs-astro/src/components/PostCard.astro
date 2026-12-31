@@ -15,13 +15,13 @@ const href = `/apps/blog/entry/${post.id}`;
 <article class="card mb-5 bg-base-100">
   <div class="card-body">
     <h2>
-      <a class="link link-primary link-hover" {href}>{post.data.title}</a>
+      <a class="link link-primary link-hover" {href} data-post-link>{post.data.title}</a>
     </h2>
     <p class="text-sm"><PostByline {post} /></p>
   </div>
   <hr>
   <div class="card-body">
-    <p class="wrap-anywhere">{toPlainTextPreview(post)}</p>
+    <p class="wrap-anywhere" data-preview>{toPlainTextPreview(post)}</p>
     <p>
       <a class="btn btn-secondary" {href}>
         Read Full Post

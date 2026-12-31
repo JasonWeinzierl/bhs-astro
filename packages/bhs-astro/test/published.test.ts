@@ -1,5 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Leadership, Post } from '../src/content.config';
 import {
   getAlbums,
@@ -61,7 +61,18 @@ const album: CollectionEntry<'albums'> = {
 const ids = (entries: { id: string }[]) => entries.map(({ id }) => id);
 const names = (people: { name: string }[]) => people.map(({ name }) => name);
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
+
 describe('getPublishedPosts', () => {
+  it('should take the year of a post from its UTC date', async () => {
+    vi.stubEnv('TZ', 'America/Chicago');
+    content = [post('new-years-eve', { datePublished: new Date('2025-12-31T18:00:00-06:00') })];
+
+    expect(await getPublishedPosts(now)).toMatchObject([{ year: 2026 }]);
+  });
+
   it('should publish posts from the instant of their date', async () => {
     content = [
       post('past', { datePublished: justBefore }),

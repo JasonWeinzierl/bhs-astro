@@ -19,6 +19,8 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+Blog search works only on a built site: run `yarn build`, then `yarn preview`.
+
 ## Infrastructure
 
 The infrastructure for this app is managed in: <https://github.com/JasonWeinzierl/belton-historical-society-infrastructure>

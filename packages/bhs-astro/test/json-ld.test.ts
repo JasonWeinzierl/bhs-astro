@@ -5,6 +5,7 @@ import type { PublishedPost } from '../src/content/published';
 
 const post = (data: Partial<Post>): PublishedPost => ({
   id: 'post',
+  year: 2026,
   collection: 'posts',
   data: { title: 'Title', datePublished: new Date('2026-01-15T18:00:00Z'), categories: [], ...data },
   categories: [{ id: 'newsletters', collection: 'categories', data: { slug: 'newsletters', name: 'Newsletters' } }],

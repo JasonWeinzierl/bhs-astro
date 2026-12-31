@@ -8,7 +8,8 @@ export async function getPublishedPosts(now = new Date()) {
   const linkedPosts = await Promise.all(posts.map(resolveLinks));
   return linkedPosts
     .filter(({ data }) => data.datePublished <= now)
-    .toSorted((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime());
+    .toSorted((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime())
+    .map(post => ({ ...post, year: post.data.datePublished.getUTCFullYear() }));
 }
 
 export async function getPublishedCategories(now = new Date()) {

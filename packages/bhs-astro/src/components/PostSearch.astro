@@ -1,0 +1,136 @@
+---
+import type { PublishedCategory, PublishedPost } from '../content/published';
+import PostCard from './PostCard.astro';
+
+interface Props {
+  posts: PublishedPost[];
+  categories: PublishedCategory[];
+}
+
+const { posts, categories } = Astro.props;
+const years = [...new Set(posts.map(post => post.year))];
+---
+
+<form class="card mb-5 bg-base-100 noscript:hidden" role="search" data-post-search>
+  <div class="card-body">
+    <label class="flex flex-col gap-1">
+      Search posts
+      <input type="search" name="q" class="input w-full">
+    </label>
+    <div class="flex flex-wrap items-end gap-3">
+      <label class="flex flex-col gap-1">
+        Year
+        <select name="year" class="select w-auto">
+          <option value="">All years</option>
+          {years.map(year => <option>{year}</option>)}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        Category
+        <select name="category" class="select w-auto">
+          <option value="">All categories</option>
+          {categories.map(({ slug, name }) => <option value={slug}>{name}</option>)}
+        </select>
+      </label>
+      <button type="submit" class="btn btn-secondary">Search</button>
+      <a class="btn btn-ghost" href="/apps/blog">Clear</a>
+    </div>
+    <p role="status" data-search-status></p>
+  </div>
+</form>
+
+<div data-search-results>
+  {posts.map(post => <PostCard {post} />)}
+</div>
+
+<script>
+  interface Pagefind {
+    options: (options: { excerptEllipsis: string }) => Promise<void>;
+    search: (text: string | null, options: { filters: Record<string, string>; sort?: { date: 'desc' } }) => Promise<{
+      results: { data: () => Promise<{ url: string; excerpt: string }> }[];
+    }>;
+  }
+
+  const PAGEFIND_URL = '/pagefind/pagefind.js';
+
+  const form = document.querySelector<HTMLFormElement>('[data-post-search]')!;
+  const status = form.querySelector('[data-search-status]')!;
+  const results = document.querySelector('[data-search-results]')!;
+  const allCards = [...results.children];
+  const cardsByPath = new Map(allCards.map(card => {
+    const preview = card.querySelector('[data-preview]')!;
+    return [card.querySelector<HTMLAnchorElement>('[data-post-link]')!.pathname, { card, preview, previewHtml: preview.innerHTML }];
+  }));
+
+  const findPosts = async (text: string | undefined, filters: Record<string, string>) => {
+    const pagefind = await import(/* @vite-ignore */ PAGEFIND_URL) as Pagefind;
+    await pagefind.options({ excerptEllipsis: '…' });
+    const matches = text
+      ? await pagefind.search(text, { filters })
+      : await pagefind.search(null, { filters, sort: { date: 'desc' } });
+    const posts = await Promise.all(matches.results.map(result => result.data()));
+    return posts.flatMap(({ url, excerpt }) => {
+      const match = cardsByPath.get(url.replace(/\/$/, ''));
+      return match ? [{ ...match, excerpt }] : [];
+    });
+  };
+
+  const showAllPosts = (message: string) => {
+    for (const { preview, previewHtml } of cardsByPath.values()) {
+      preview.innerHTML = previewHtml;
+    }
+    results.replaceChildren(...allCards);
+    status.textContent = message;
+  };
+
+  const searchFromUrl = async () => {
+    const query = location.search;
+    const params = new URLSearchParams(query);
+    const fields: Record<string, string> = {};
+    for (const control of form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[name]')) {
+      const value = params.get(control.name) ?? '';
+      control.value = value;
+      if (value) {
+        fields[control.name] = value;
+      }
+    }
+    if (Object.keys(fields).length === 0) {
+      showAllPosts('');
+      return;
+    }
+
+    status.textContent = 'Searching…';
+    const { q, ...filters } = fields;
+    const posts = await findPosts(q, filters).catch((error: unknown) => {
+      console.error(error);
+      return undefined;
+    });
+    if (query !== location.search) {
+      return;
+    }
+    if (!posts) {
+      showAllPosts('Search is not available right now. All posts are listed below.');
+      return;
+    }
+    for (const { preview, previewHtml, excerpt } of posts) {
+      preview.innerHTML = q ? excerpt : previewHtml;
+    }
+    results.replaceChildren(...posts.map(({ card }) => card));
+    status.textContent = posts.length === 0
+      ? 'No posts match your search.'
+      : `${posts.length} ${posts.length === 1 ? 'post' : 'posts'} found.`;
+  };
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const fields = [...new FormData(form)].map(([name, value]) => [name, String(value).trim()]);
+    const query = new URLSearchParams(fields.filter(([, value]) => value)).toString();
+    const url = query ? `${location.pathname}?${query}` : location.pathname;
+    if (url !== location.pathname + location.search) {
+      history.pushState(null, '', url);
+    }
+    void searchFromUrl();
+  });
+  window.addEventListener('popstate', () => void searchFromUrl());
+  void searchFromUrl();
+</script>

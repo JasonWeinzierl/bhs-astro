@@ -19,14 +19,20 @@ const { Content } = await render(post);
 ---
 
 <BaseLayout title={post.data.title}>
-  <article class="card bg-base-100">
+  {/* Without "image:", Pagefind matches searches against the file name and alt text of the first image. */}
+  <article
+    class="card bg-base-100"
+    data-pagefind-filter={`year:${post.year}`}
+    data-pagefind-meta="image:"
+    data-pagefind-sort={`date:${post.data.datePublished.toISOString()}`}
+  >
     <div class="card-body">
       <h1>{post.data.title}</h1>
       <p class="text-base-content/70"><PostByline {post} /></p>
     </div>
     <hr>
     <div class="card-body">
-      <div class="prose max-w-none wrap-break-word prose-figure:block max-md:prose-table:block max-md:prose-table:overflow-x-auto">
+      <div class="prose max-w-none wrap-break-word prose-figure:block max-md:prose-table:block max-md:prose-table:overflow-x-auto" data-pagefind-body>
         <Content />
       </div>
     </div>
@@ -47,7 +53,7 @@ const { Content } = await render(post);
       <p>
         Categories:{' '}
         {post.categories.map(({ id, data }) => (
-          <a class="btn me-2 btn-outline btn-secondary btn-sm" href={`/apps/blog/category/${id}`}>{data.name}</a>
+          <a class="btn me-2 btn-outline btn-secondary btn-sm" href={`/apps/blog/category/${id}`} data-pagefind-filter={`category:${id}`}>{data.name}</a>
         ))}
       </p>
     </div>
