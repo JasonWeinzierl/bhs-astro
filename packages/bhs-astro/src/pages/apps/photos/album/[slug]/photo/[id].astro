@@ -1,0 +1,81 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { Image } from 'astro:assets';
+import ChevronLeftIcon from 'bootstrap-icons/icons/chevron-left.svg';
+import ChevronRightIcon from 'bootstrap-icons/icons/chevron-right.svg';
+import { getAlbums } from '../../../../../../content/published';
+import BaseLayout from '../../../../../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const albums = await getAlbums();
+  return albums.flatMap(album => album.data.photos.map((photo, index, photos) => ({
+    params: { slug: album.id, id: photo.id },
+    props: {
+      album,
+      photo,
+      previousId: photos.at(index - 1)!.id,
+      nextId: photos[(index + 1) % photos.length]!.id,
+    },
+  })));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { album, photo, previousId, nextId } = Astro.props;
+const albumHref = `/apps/photos/album/${album.id}`;
+---
+
+<BaseLayout title={photo.name}>
+  <div class="card bg-base-100">
+    <div class="card-body">
+      <p><a class="link link-primary" href={albumHref} aria-keyshortcuts="Escape">{album.data.name}</a></p>
+      <h1>{photo.name}</h1>
+    </div>
+    <div class="relative">
+      <Image
+        src={photo.url}
+        alt={`${photo.name}, ${album.data.name}`}
+        width={1600}
+        height={1600}
+        fit="inside"
+        loading="eager"
+        class="h-[70dvh] max-h-[100vw] w-full object-contain"
+      />
+      <a
+        class="btn absolute top-1/2 left-2 btn-circle -translate-y-1/2"
+        href={`${albumHref}/photo/${previousId}`}
+        aria-keyshortcuts="ArrowLeft"
+        aria-label="Previous photo"
+        title="Previous photo"
+      >
+        <ChevronLeftIcon width="1.25em" height="1.25em" aria-hidden="true" />
+      </a>
+      <a
+        class="btn absolute top-1/2 right-2 btn-circle -translate-y-1/2"
+        href={`${albumHref}/photo/${nextId}`}
+        aria-keyshortcuts="ArrowRight"
+        aria-label="Next photo"
+        title="Next photo"
+      >
+        <ChevronRightIcon width="1.25em" height="1.25em" aria-hidden="true" />
+      </a>
+    </div>
+    <div class="card-body">
+      {photo.description && <p>{photo.description}</p>}
+      <p><a class="link link-primary" href={photo.url}>View original photo</a></p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const shortcutLinks = [...document.querySelectorAll<HTMLAnchorElement>('a[aria-keyshortcuts]')];
+
+  document.addEventListener('keydown', event => {
+    const hasModifier = event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+    const isInFormControl = event.target instanceof Element && event.target.closest('input, select, textarea');
+    if (event.repeat || hasModifier || isInFormControl) {
+      return;
+    }
+    shortcutLinks.find(link => link.getAttribute('aria-keyshortcuts') === event.key)?.click();
+  });
+</script>

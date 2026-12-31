@@ -1,0 +1,30 @@
+---
+import ThumbnailCard from '../../../components/ThumbnailCard.astro';
+import { getAlbums } from '../../../content/published';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+
+const albums = await getAlbums();
+---
+
+<BaseLayout title="Photo Albums">
+  <div class="card mb-5 bg-base-100">
+    <div class="card-body">
+      <h1>Photo Albums</h1>
+      <p>Photos from the society.</p>
+      {albums.length === 0 && <p>No photo albums are available at this time.</p>}
+    </div>
+  </div>
+
+  <ul class="grid grid-cols-2 gap-5 md:grid-cols-3">
+    {albums.map(({ id, data }) => (
+      <li>
+        <ThumbnailCard
+          href={`/apps/photos/album/${id}`}
+          title={data.name}
+          description={data.description}
+          photoUrl={data.photos.find(photo => photo.id === data.bannerPhotoId)?.url}
+        />
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

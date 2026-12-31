@@ -49,4 +49,22 @@ describe('albums schema', () => {
   it('should reject a banner photo from outside the album', () => {
     expect(() => parseAlbum('other-photo')).toThrow('Expected the id of a photo in this album');
   });
+
+  it.each(['', 'a/b', 'a#b', 'a?b'])('should reject a photo id that cannot be a page address: "%s"', id => {
+    expect(() => (collections.albums.schema as z.ZodType).parse({
+      name: 'Album',
+      photos: [{ id, url: 'https://example.com/photo.jpg', datePosted: '2026-01-15T12:00:00-06:00' }],
+    })).toThrow('Expected a photo id of only letters');
+  });
+
+  it('should name a photo without a name by its position in the album', () => {
+    const photo = { url: 'https://example.com/photo.jpg', datePosted: '2026-01-15T12:00:00-06:00' };
+
+    const album = (collections.albums.schema as z.ZodType).parse({
+      name: 'Album',
+      photos: [{ ...photo, id: 'unnamed' }, { ...photo, id: 'named', name: 'City Hall' }],
+    });
+
+    expect(album).toMatchObject({ photos: [{ name: 'Photo 1 of 2' }, { name: 'City Hall' }] });
+  });
 });

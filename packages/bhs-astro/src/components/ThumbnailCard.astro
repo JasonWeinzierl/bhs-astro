@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+
+interface Props {
+  href: string;
+  title: string;
+  description: string | undefined;
+  photoUrl: string | undefined;
+}
+
+const { href, title, description, photoUrl } = Astro.props;
+---
+
+<div class="card relative h-full bg-base-100">
+  {photoUrl && (
+    <figure>
+      <Image src={photoUrl} alt="" width={400} height={400} fit="cover" class="aspect-square w-full object-cover" />
+    </figure>
+  )}
+  <div class="card-body p-3 *:grow-0">
+    <p class="wrap-anywhere">
+      <a class="link link-primary link-hover after:absolute after:inset-0" {href}>{title}</a>
+    </p>
+    {description && <p class="line-clamp-2 text-base text-base-content/70">{description}</p>}
+  </div>
+</div>

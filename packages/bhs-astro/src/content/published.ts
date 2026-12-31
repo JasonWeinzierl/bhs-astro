@@ -33,6 +33,14 @@ export async function getPublishedAuthors(now = new Date()) {
   });
 }
 
+export async function getAlbums(now = new Date()) {
+  const posts = await getPublishedPosts(now);
+  const albums = await getCollection('albums');
+  return albums
+    .map(album => ({ ...album, post: posts.find(post => post.album?.id === album.id) }))
+    .toSorted((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+}
+
 export async function getCurrentBanners(now = new Date()) {
   return getCollection('banners', ({ data }) => data.start <= now && (!data.end || now < data.end));
 }

@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { render } from 'astro:content';
+import PhotoGrid from '../../../../components/PhotoGrid.astro';
 import PostByline from '../../../../components/PostByline.astro';
 import { toBlogPostingJsonLd } from '../../../../content/json-ld';
 import { getPublishedPosts } from '../../../../content/published';
@@ -37,6 +38,7 @@ const { Content } = await render(post);
             <span class="text-base-content/70">This post contains photos:</span>{' '}
             <a class="link link-primary" href={`/apps/photos/album/${post.album.id}`}>{post.album.data.name}</a>
           </p>
+          <PhotoGrid album={post.album} />
         </div>
       </Fragment>
     )}

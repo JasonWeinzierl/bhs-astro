@@ -43,7 +43,7 @@ export const collections = {
       bannerPhotoId: z.string().optional(),
       author: author.optional(),
       photos: z.array(z.strictObject({
-        id: z.string(),
+        id: z.string().regex(/^[\w-]+$/, 'Expected a photo id of only letters, digits, "_", and "-"'),
         name: z.string().optional(),
         url: z.url(),
         datePosted: instant,
@@ -53,7 +53,10 @@ export const collections = {
     }).refine(
       ({ bannerPhotoId, photos }) => bannerPhotoId === undefined || photos.some(({ id }) => id === bannerPhotoId),
       { path: ['bannerPhotoId'], error: 'Expected the id of a photo in this album' },
-    ),
+    ).transform(({ photos, ...album }) => ({
+      ...album,
+      photos: photos.map((photo, index) => ({ ...photo, name: photo.name ?? `Photo ${index + 1} of ${photos.length}` })),
+    })),
   }),
   banners: defineCollection({
     loader: file(`${contentDir}/banners.json`, {

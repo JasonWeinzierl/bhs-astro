@@ -1,6 +1,7 @@
 import type { CollectionEntry } from 'astro:content';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  getAlbums,
   getCurrentBanners,
   getCurrentDirectors,
   getCurrentOfficers,
@@ -166,6 +167,30 @@ describe('getPublishedAuthors', () => {
     content = [post('anonymous', {})];
 
     expect(await getPublishedAuthors(now)).toEqual([]);
+  });
+});
+
+describe('getAlbums', () => {
+  const linksMuseum = { album: { collection: 'albums' as const, id: 'museum' } };
+
+  it('should link an album to the post that links to it', async () => {
+    content = [album, { ...album, id: 'unlinked' }, post('other', {}), post('linked', linksMuseum)];
+
+    const albums = await getAlbums(now);
+
+    expect(albums.map(({ id, post }) => [id, post?.id])).toEqual([['museum', 'linked'], ['unlinked', undefined]]);
+  });
+
+  it('should show an album without its post until the post is published', async () => {
+    content = [album, post('future', { ...linksMuseum, datePublished: justAfter })];
+
+    expect(await getAlbums(now)).toEqual([{ ...album, post: undefined }]);
+  });
+
+  it('should order albums by the number that starts their slug', async () => {
+    content = ['10-newest', '2-middle', '1-oldest'].map(id => ({ ...album, id }));
+
+    expect(ids(await getAlbums(now))).toEqual(['1-oldest', '2-middle', '10-newest']);
   });
 });
 

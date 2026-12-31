@@ -12,6 +12,11 @@ export default defineConfig({
   integrations: [
     sitemap(),
   ],
+  image: {
+    remotePatterns: [
+      { protocol: 'https', hostname: '*.blob.core.windows.net', pathname: '/photos/**' },
+    ],
+  },
   vite: {
     plugins: [tailwindcss()],
   },

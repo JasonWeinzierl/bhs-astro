@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ThumbnailCard from './ThumbnailCard.astro';
+
+interface Props {
+  album: CollectionEntry<'albums'>;
+}
+
+const { album } = Astro.props;
+---
+
+<ul class="grid grid-cols-2 gap-5 md:grid-cols-4">
+  {album.data.photos.map(({ id, name, description, url }) => (
+    <li>
+      <ThumbnailCard
+        href={`/apps/photos/album/${album.id}/photo/${id}`}
+        title={name}
+        {description}
+        photoUrl={url}
+      />
+    </li>
+  ))}
+</ul>

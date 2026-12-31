@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import PhotoGrid from '../../../../components/PhotoGrid.astro';
+import { getAlbums } from '../../../../content/published';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (async () => {
+  const albums = await getAlbums();
+  return albums.map(album => ({ params: { slug: album.id }, props: { album } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { album } = Astro.props;
+const { name, author, description } = album.data;
+---
+
+<BaseLayout title={name}>
+  <div class="card mb-5 bg-base-100">
+    <div class="card-body">
+      <h1>{name}</h1>
+      {author && <p class="text-base-content/70">Provided by {author.name}</p>}
+      {description && <p>{description}</p>}
+      {album.post && (
+        <p>
+          <a class="link link-primary" href={`/apps/blog/entry/${album.post.id}`}>This album has a linked blog post.</a>
+        </p>
+      )}
+    </div>
+  </div>
+
+  <PhotoGrid {album} />
+</BaseLayout>
