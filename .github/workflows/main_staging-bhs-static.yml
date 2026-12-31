@@ -33,6 +33,22 @@ jobs:
         with:
           persist-credentials: false
 
+      - uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        id: content-token
+        with:
+          client-id: ${{ vars.DEPLOY_APP_ID }}
+          private-key: ${{ secrets.DEPLOY_APP_PRIVATE_KEY }}
+          repositories: bhs-astro-content-staging
+          permission-contents: read
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: JasonWeinzierl/bhs-astro-content-staging
+          token: ${{ steps.content-token.outputs.token }}
+          path: content
+          persist-credentials: false
+      - name: Require content
+        run: ls content/posts/*.md content/{banners,categories,leadership,museum-schedule}.json > /dev/null
+
       - run: corepack enable
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
