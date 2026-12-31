@@ -1,7 +1,7 @@
 // @ts-check
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
@@ -12,6 +12,11 @@ export default defineConfig({
   integrations: [
     sitemap(),
   ],
+  env: {
+    schema: {
+      APPLICATIONINSIGHTS_CONNECTION_STRING: envField.string({ context: 'client', access: 'public', optional: true }),
+    },
+  },
   image: {
     remotePatterns: [
       { protocol: 'https', hostname: '*.blob.core.windows.net', pathname: '/photos/**' },
