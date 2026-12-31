@@ -1,9 +1,22 @@
 ---
+import cityHallMuseum from '../assets/home/city-hall-museum.jpg';
+import displayCases from '../assets/home/display-cases.jpg';
+import downtownAtDusk from '../assets/home/downtown-at-dusk.jpg';
+import PhotoCarousel from '../components/PhotoCarousel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+
+const photos = [
+  { src: cityHallMuseum, alt: 'The City Hall Museum' },
+  { src: displayCases, alt: 'Museum display cases' },
+  { src: downtownAtDusk, alt: 'Downtown Belton street' },
+];
 ---
 
 <BaseLayout title="Home">
   <div class="card bg-base-100 text-center">
+    <figure>
+      <PhotoCarousel label="Belton and its museum" {photos} />
+    </figure>
     <div class="card-body">
       <h1 data-testid="Home-Title">
         The City Hall Museum <small>sponsored by the Belton Historical Society</small>

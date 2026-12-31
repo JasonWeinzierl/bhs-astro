@@ -1,0 +1,128 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import ChevronLeftIcon from 'bootstrap-icons/icons/chevron-left.svg';
+import ChevronRightIcon from 'bootstrap-icons/icons/chevron-right.svg';
+import PauseIcon from 'bootstrap-icons/icons/pause-fill.svg';
+import PlayIcon from 'bootstrap-icons/icons/play-fill.svg';
+
+interface Props {
+  label: string;
+  photos: { src: ImageMetadata; alt: string }[];
+}
+
+const { label, photos } = Astro.props;
+const containerSizes = '(min-width: 96rem) 1376px, (min-width: 80rem) 1120px, (min-width: 40rem) calc(100vw - 10rem), 100vw';
+---
+
+<section class="relative w-full" aria-roledescription="carousel" aria-label={label}>
+  <button type="button" class="group btn absolute bottom-2 left-2 z-1 btn-circle noscript:hidden" data-rotation-toggle>
+    <PauseIcon width="1.25em" height="1.25em" class="hidden group-data-rotating:block" aria-hidden="true" />
+    <PlayIcon width="1.25em" height="1.25em" class="group-data-rotating:hidden" aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    class="btn absolute top-1/2 left-2 z-1 btn-circle -translate-y-1/2 noscript:hidden"
+    aria-label="Previous photo"
+    data-slide-step="-1"
+  >
+    <ChevronLeftIcon width="1.25em" height="1.25em" aria-hidden="true" />
+  </button>
+  <button
+    type="button"
+    class="btn absolute top-1/2 right-2 z-1 btn-circle -translate-y-1/2 noscript:hidden"
+    aria-label="Next photo"
+    data-slide-step="1"
+  >
+    <ChevronRightIcon width="1.25em" height="1.25em" aria-hidden="true" />
+  </button>
+  <div
+    class="carousel aspect-video w-full focus-visible:outline-2 focus-visible:-outline-offset-2 noscript:[scrollbar-width:thin]"
+    role="group"
+    aria-label="Photos"
+    tabindex="0"
+    data-slides
+  >
+    {photos.map(({ src, alt }, index) => (
+      <div
+        class="carousel-item w-full"
+        role="group"
+        aria-roledescription="slide"
+        aria-label={`${index + 1} of ${photos.length}`}
+      >
+        <Image
+          {src}
+          {alt}
+          layout="constrained"
+          width={1376}
+          height={774}
+          sizes={containerSizes}
+          priority={index === 0}
+          loading="eager"
+          class="size-full object-cover"
+        />
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  const ROTATION_INTERVAL_MS = 10_000;
+  const SCROLL_SETTLE_MS = 100;
+
+  for (const carousel of document.querySelectorAll<HTMLElement>('[aria-roledescription="carousel"]')) {
+    const slides = carousel.querySelector<HTMLElement>('[data-slides]')!;
+    const rotationToggle = carousel.querySelector<HTMLElement>('[data-rotation-toggle]')!;
+    let currentIndex = 0;
+    let isRotating = false;
+    let isPointerOver = false;
+    let rotationTimer: number | undefined;
+    let settleTimer: number | undefined;
+
+    const moveBy = (step: number) => {
+      currentIndex = (currentIndex + step + slides.children.length) % slides.children.length;
+      slides.scrollTo({ left: currentIndex * slides.clientWidth });
+    };
+
+    const restartRotationTimer = () => {
+      window.clearInterval(rotationTimer);
+      if (isRotating && !isPointerOver) {
+        rotationTimer = window.setInterval(() => moveBy(1), ROTATION_INTERVAL_MS);
+      }
+    };
+
+    const setRotating = (value: boolean) => {
+      isRotating = value;
+      rotationToggle.toggleAttribute('data-rotating', isRotating);
+      rotationToggle.ariaLabel = isRotating ? 'Stop slide rotation' : 'Start slide rotation';
+      restartRotationTimer();
+    };
+
+    const setPointerOver = (value: boolean) => {
+      isPointerOver = value;
+      restartRotationTimer();
+    };
+
+    rotationToggle.addEventListener('click', () => setRotating(!isRotating));
+    for (const button of carousel.querySelectorAll<HTMLElement>('[data-slide-step]')) {
+      button.addEventListener('click', () => moveBy(Number(button.dataset['slideStep'])));
+    }
+    slides.addEventListener('scroll', () => {
+      restartRotationTimer();
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(() => {
+        currentIndex = Math.round(slides.scrollLeft / slides.clientWidth);
+      }, SCROLL_SETTLE_MS);
+    });
+    carousel.addEventListener('pointerenter', () => setPointerOver(true));
+    carousel.addEventListener('pointerleave', () => setPointerOver(false));
+    carousel.addEventListener('focusin', ({ target, relatedTarget }) => {
+      const isEntering = !carousel.contains(relatedTarget as Node | null);
+      if (isEntering && (target as Element).matches(':focus-visible')) {
+        setRotating(false);
+      }
+    });
+
+    setRotating(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+</script>
