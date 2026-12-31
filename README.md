@@ -21,6 +21,8 @@ Manage the background server with `astro dev stop`, `astro dev status`, and `ast
 
 Blog search works only on a built site: run `yarn build`, then `yarn preview`.
 
+The contact form shows an error locally, because its API (`packages/bhs-api`) runs only on Azure Static Web Apps.
+
 ## Infrastructure
 
 The infrastructure for this app is managed in: <https://github.com/JasonWeinzierl/belton-historical-society-infrastructure>

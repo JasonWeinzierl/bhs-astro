@@ -1,19 +1,6 @@
 <script>
-  import { ApplicationInsights } from '@microsoft/applicationinsights-web';
-  import { APPLICATIONINSIGHTS_CONNECTION_STRING } from 'astro:env/client';
+  import { insights } from '../insights';
 
-  if (APPLICATIONINSIGHTS_CONNECTION_STRING) {
-    const insights = new ApplicationInsights({
-      config: {
-        connectionString: APPLICATIONINSIGHTS_CONNECTION_STRING,
-        extensionConfig: {
-          AppInsightsCfgSyncPlugin: {
-            cfgUrl: '', // Disable fetching remote config.
-          },
-        },
-      },
-    });
-    insights.loadAppInsights();
-    insights.trackPageView();
-  }
+  insights?.loadAppInsights();
+  insights?.trackPageView();
 </script>
