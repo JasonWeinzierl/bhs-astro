@@ -9,6 +9,8 @@ corepack enable
 yarn install
 ```
 
+Use Node.js 22 because that's what Azure Static Web Apps supports.
+
 ## Development
 
 When starting the dev server, use background mode:
