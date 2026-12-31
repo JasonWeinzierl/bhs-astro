@@ -9,6 +9,9 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   prerenderConflictBehavior: 'error',
+  prefetch: {
+    prefetchAll: true,
+  },
   integrations: [
     sitemap(),
   ],

@@ -45,6 +45,7 @@ const albumHref = `/apps/photos/album/${album.id}`;
         class="btn absolute top-1/2 left-2 btn-circle -translate-y-1/2"
         href={`${albumHref}/photo/${previousId}`}
         aria-keyshortcuts="ArrowLeft"
+        data-astro-prefetch="load"
         aria-label="Previous photo"
         title="Previous photo"
       >
@@ -54,6 +55,7 @@ const albumHref = `/apps/photos/album/${album.id}`;
         class="btn absolute top-1/2 right-2 btn-circle -translate-y-1/2"
         href={`${albumHref}/photo/${nextId}`}
         aria-keyshortcuts="ArrowRight"
+        data-astro-prefetch="load"
         aria-label="Next photo"
         title="Next photo"
       >

@@ -23,10 +23,15 @@
   --color-primary-content: oklch(15% 0.02 251.473);
 }
 
+::view-transition-group(root) {
+  animation-duration: 150ms;
+}
+
 @layer base {
   /* daisyUI paints :root, which stops the body's background from covering the whole canvas. */
   :root {
     background: transparent !important;
+    scrollbar-gutter: stable !important;
   }
 
   h1,
