@@ -7,6 +7,7 @@ on:
     paths:
       - packages/bhs-api/**
       - packages/bhs-astro/**
+      - yarn.lock
 
 permissions:
   contents: read
