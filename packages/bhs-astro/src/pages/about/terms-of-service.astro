@@ -1,0 +1,24 @@
+---
+import GitHubIcon from 'bootstrap-icons/icons/github.svg';
+import license from '../../../../../LICENSE?raw';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Terms of Service">
+  <div class="card bg-base-100">
+    <div class="card-body">
+      <h1>Web Site Terms and Conditions of Use</h1>
+      <p>
+        <GitHubIcon width="1em" height="1em" class="inline" aria-hidden="true" />
+        &nbsp;
+        <a class="link link-primary" href="https://github.com/JasonWeinzierl/bhs-astro">This program is publicly available on GitHub!</a>
+      </p>
+      <pre class="wrap-anywhere whitespace-pre-wrap">{license}</pre>
+      <h2>Privacy Policy</h2>
+      <p>
+        We care about the privacy of our Users.{' '}
+        <a class="link link-primary" href="/about/privacy-policy">Click here</a> to view our Privacy Policy.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

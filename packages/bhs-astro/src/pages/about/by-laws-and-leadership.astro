@@ -1,0 +1,53 @@
+---
+import { getCurrentDirectors, getCurrentOfficers } from '../../content/published';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const officers = await getCurrentOfficers();
+const directors = await getCurrentDirectors();
+---
+
+<BaseLayout title="By-laws and Leadership">
+  <div class="card mb-5 bg-base-100">
+    <div class="card-body">
+      <h1>Leadership</h1>
+      <div class="flex flex-wrap gap-x-4">
+        <div class="flex-1">
+          <h2>Officers</h2>
+          {officers.length > 0 ? (
+            <dl>
+              {officers.map(({ title, name, dateStarted }) => (
+                <dt class="font-bold">{title}</dt>
+                <dd class="mb-2" title={`since ${dateStarted.getUTCFullYear()}`}>{name}</dd>
+              ))}
+            </dl>
+          ) : (
+            <p>Officers are not available at this time.</p>
+          )}
+        </div>
+        <div class="flex-1">
+          <h2>Directors</h2>
+          {directors.length > 0 ? (
+            <ul>
+              {directors.map(({ name, year }) => <li>{name} ({year})</li>)}
+            </ul>
+          ) : (
+            <p>Directors are not available at this time.</p>
+          )}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100">
+    <div class="card-body">
+      <h2 class="text-4xl/normal">By-laws</h2>
+      <div class="aspect-video">
+        <iframe
+          class="size-full"
+          title="By-laws of the Belton Historical Society"
+          src="https://drive.google.com/file/d/11s1RHMoIfVjBQrpAXXn5Qh6ZwH_Bejw_/preview"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

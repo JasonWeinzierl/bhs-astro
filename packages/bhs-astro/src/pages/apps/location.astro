@@ -1,0 +1,61 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const schedule = (await getEntry('museumSchedule', 'museum-schedule'))?.data;
+
+const weekdayFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' });
+const monthFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long' });
+const timeFormat = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', hour: 'numeric', minute: '2-digit' });
+
+const firstSundayOf1970 = 4;
+const formatWeekday = (dayOfWeek: number) => weekdayFormat.format(Date.UTC(1970, 0, firstSundayOf1970 + dayOfWeek));
+const formatMonth = (month: number) => monthFormat.format(Date.UTC(1970, month - 1));
+const formatTime = (time: string) => timeFormat.format(new Date(`1970-01-01T${time}Z`));
+---
+
+<BaseLayout title="Location">
+  <div class="card mb-5 bg-base-100">
+    <div class="card-body">
+      <h1>The City Hall Museum</h1>
+      <div class="flex flex-wrap">
+        <div class="flex-1">
+          <address class="mb-3 not-italic">
+            512 Main Street<br>
+            Belton, Missouri 64012
+          </address>
+          <h2 class="text-2xl/normal">Hours of operation</h2>
+          {schedule ? (
+            <p>
+              {schedule.days.map(({ dayOfWeek, fromTime, toTime }) => (
+                <Fragment>
+                  {formatWeekday(dayOfWeek)}s from <time datetime={fromTime}>{formatTime(fromTime)}</time>&ndash;<time datetime={toTime}>{formatTime(toTime)}</time>
+                  <br>
+                </Fragment>
+              ))}
+              Open {formatMonth(schedule.months.startMonth)} to {formatMonth(schedule.months.endMonth)}
+            </p>
+          ) : (
+            <p>Hours of operation are not available at this time.</p>
+          )}
+        </div>
+        <div class="flex-1">
+          <img src="/assets/img/2017/oldcityhall.jpg" alt="city hall" width="641" height="482">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card bg-base-100">
+    <div class="card-body">
+      <h2>Map</h2>
+      <div class="aspect-video">
+        <iframe
+          class="size-full"
+          title="Map to the City Hall Museum"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3108.9494231284616!2d-94.53322138434861!3d38.81071215965356!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x87c0db7b546ca8a3%3A0x4d96d3e0b578f14a!2sBelton+Museum!5e0!3m2!1sen!2sus!4v1503459942193"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
