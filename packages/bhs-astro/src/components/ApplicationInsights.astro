@@ -4,7 +4,8 @@
 
   if (insights) {
     insights.loadAppInsights();
-    insights.context.application.ver = APP_VERSION;
+    insights.context.application.ver = APP_VERSION.slice(0, 7);
+    insights.context.application.build = APP_VERSION;
     insights.trackPageView();
   }
 </script>
