@@ -1,6 +1,10 @@
 <script>
+  import { APP_VERSION } from 'astro:env/client';
   import { insights } from '../insights';
 
-  insights?.loadAppInsights();
-  insights?.trackPageView();
+  if (insights) {
+    insights.loadAppInsights();
+    insights.context.application.ver = APP_VERSION;
+    insights.trackPageView();
+  }
 </script>
