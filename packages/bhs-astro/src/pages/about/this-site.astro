@@ -1,6 +1,7 @@
 ---
 import GitHubIcon from 'bootstrap-icons/icons/github.svg';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { APP_VERSION } from 'astro:env/client';
 ---
 
 <BaseLayout title="About this Site">
@@ -34,6 +35,12 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
     </pre>
+    </div>
+    <hr>
+    <div class="card-body">
+      <p>
+        Version {APP_VERSION}
+      </p>
     </div>
   </div>
 </BaseLayout>
