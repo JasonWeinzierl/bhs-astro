@@ -8,18 +8,38 @@
 
   <label class="flex flex-col gap-1">
     Name
-    <input type="text" name="name" class="input w-full" autocomplete="name" maxlength="100">
+    <input
+      type="text"
+      name="name"
+      class="input w-full"
+      autocomplete="name"
+      maxlength="100"
+    >
   </label>
   <label class="flex flex-col gap-1">
-    Email (required)
-    <input type="email" name="emailAddress" class="input w-full" autocomplete="email" maxlength="254" required>
+    <span class="after:text-error after:content-['*']">
+      Email
+    </span>
+    <input
+      type="email"
+      name="emailAddress"
+      class="input w-full"
+      autocomplete="email"
+      maxlength="254"
+      required
+    >
   </label>
   <label class="flex flex-col gap-1">
     Message
-    <textarea name="message" class="textarea w-full" rows="5" maxlength="10000"></textarea>
+    <textarea
+      name="message"
+      class="textarea w-full"
+      rows="5"
+      maxlength="10000"
+    ></textarea>
   </label>
   <label class="hidden">
-    Please leave this section blank
+    Please leave this secion blank
     <input type="text" name="body" autocomplete="off">
   </label>
 

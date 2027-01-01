@@ -7,27 +7,34 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 <BaseLayout title="Contact Us">
   <div class="card mb-5 bg-base-100">
     <div class="card-body">
-      <h1>Contact Us</h1>
-      <ContactForm />
-    </div>
-  </div>
-
-  <div class="card mb-5 bg-base-100">
-    <div class="card-body">
-      <h2>Become a member</h2>
       <p>
-        If you're interested in joining the Belton Historical Society, fill out <a class="link link-primary" href="https://beltonhistoricalstorage.blob.core.windows.net/documents/belton-historical-society-application.pdf">this form (PDF)</a> and mail it to the provided address.
+        If you're interested in joining the Belton Historical Society,
+        fill out <a class="link link-primary" href="https://beltonhistoricalstorage.blob.core.windows.net/documents/belton-historical-society-application.pdf">this form (PDF)</a>
+        and mail it to the provided address.
       </p>
     </div>
   </div>
 
-  <div class="card bg-base-100">
-    <div class="card-body">
-      <h2>Visit us on Facebook!</h2>
-      <a class="btn self-start rounded-none font-bold [--btn-color:#0866ff] [--btn-fg:white]" href="https://www.facebook.com/BeltonHistoricalSociety">
-        <FacebookIcon width="1.5em" height="1.5em" aria-hidden="true" />
-        Belton Historical Society
-      </a>
+  <div class="flex flex-wrap gap-5">
+    <div class="flex-1">
+      <div class="card mb-5 bg-base-100">
+        <div class="card-body">
+          <h1>Contact Us</h1>
+          <ContactForm />
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-1">
+      <div class="card bg-base-100">
+        <div class="card-body">
+          <h2>Visit us on Facebook!</h2>
+          <a class="btn self-start rounded-none font-bold [--btn-color:#0866ff] [--btn-fg:white]" href="https://www.facebook.com/BeltonHistoricalSociety">
+            <FacebookIcon width="1.5em" height="1.5em" aria-hidden="true" />
+            Belton Historical Society
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 </BaseLayout>
